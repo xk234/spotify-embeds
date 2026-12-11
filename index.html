@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101310">
+<meta name="description" content="n3xn Music Player — a personal music library powered by Spotify embeds.">
+<title>n3xn Music Player</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e0c;--panel:#141a16;--panel2:#1b241e;--line:#29352c;--text:#f3f7f2;--muted:#9ba99d;--green:#1ed760;--green2:#b6f5c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#193322 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1500px;margin:auto;min-height:100vh;padding:18px;display:grid;grid-template-rows:auto 1fr auto;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.6px}.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--green);color:#06210f;display:grid;place-items:center;font-size:21px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase}.top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:11px;display:flex;gap:7px;align-items:center}.dot{width:7px;height:7px;border-radius:50%;background:#d4a84b}.dot.ok{background:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(230px,285px) minmax(0,1fr);gap:16px;min-height:0}.sidebar,.main{background:rgba(20,26,22,.94);border:1px solid var(--line);border-radius:18px;overflow:hidden}.sidebar{padding:20px 14px;display:flex;flex-direction:column;gap:16px}.section-label{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 8px}.library{display:flex;flex-direction:column;gap:5px}.library button{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:10px 12px;text-align:left;display:flex;gap:10px;align-items:center}.library button.active,.library button:hover{background:var(--panel2);color:var(--text)}.library button.active:before{content:"";width:3px;height:20px;background:var(--green);border-radius:9px;margin-left:-12px;margin-right:9px}.playlist{display:flex;flex-direction:column;gap:5px;overflow:auto}.track{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);text-align:left;width:100%}.track:hover,.track.active{background:var(--panel2);border-color:#34463a}.cover{width:42px;height:42px;border-radius:7px;flex:none;background:linear-gradient(140deg,#2d5539,#111a14);display:grid;place-items:center;color:var(--green);font-size:18px}.track-meta{min-width:0}.track-meta b,.track-meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-meta b{font-size:12px}.track-meta span{font-size:10px;color:var(--muted);margin-top:2px}
+.main{display:flex;flex-direction:column;padding:clamp(18px,4vw,42px);gap:22px;background:linear-gradient(145deg,rgba(29,54,36,.35),transparent 55%),rgba(20,26,22,.96)}.hero{display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr);align-items:end;gap:clamp(18px,4vw,42px)}.art{aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#304a39,#111712 70%);box-shadow:0 18px 55px #0008;display:grid;place-items:center;overflow:hidden}.art span{font-size:clamp(65px,12vw,120px);filter:drop-shadow(0 12px 20px #0008)}.eyebrow{color:var(--green2);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(28px,5vw,54px);line-height:1.02;letter-spacing:-2px;margin:10px 0}.hero p{color:var(--muted);max-width:550px}.byline{font-size:12px;color:var(--muted)}.byline strong{color:var(--text)}
+.player-shell{background:#0c110e;border:1px solid var(--line);border-radius:14px;padding:14px}.player-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}.player-head strong{font-size:12px}.player-head span{font-size:10px;color:var(--muted)}#embed-frame{width:100%;height:352px;border:0;border-radius:10px;background:#101510;display:block}.controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:13px}.control{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-size:16px}.control.primary{background:var(--green);color:#06210f;border:0;width:50px;height:50px;font-size:20px}.control:disabled{opacity:.35;cursor:not-allowed}.control:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.12)}.embed-note{text-align:center;color:var(--muted);font-size:10px;margin:10px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button,.tools a{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:8px 11px;text-decoration:none;font-size:11px}.tools button:hover,.tools a:hover{color:var(--text);border-color:#4c6853}.diagnostics{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0c110e}.diagnostics summary{cursor:pointer;color:var(--muted);font-size:11px}.diag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.diag{background:var(--panel);border-radius:8px;padding:9px;font-size:10px;color:var(--muted)}.diag b{display:block;color:var(--text);font-size:11px;margin-bottom:2px}
+.footer{display:flex;justify-content:space-between;gap:12px;color:#738077;font-size:10px;padding:0 5px}.empty{color:var(--muted);padding:16px;text-align:center;font-size:11px}
+@media(max-width:760px){.app{padding:10px;gap:10px}.layout{grid-template-columns:1fr}.sidebar{padding:13px;gap:10px}.library{flex-direction:row;flex-wrap:wrap}.library button{padding:8px}.playlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}.track{padding:6px}.hero{grid-template-columns:112px minmax(0,1fr);gap:15px}.hero h1{font-size:27px;letter-spacing:-1px}.hero p{font-size:11px;margin:6px 0}.art{border-radius:10px}.main{padding:16px;gap:15px}#embed-frame{height:352px}.top{padding:3px}.pill{font-size:9px;padding:6px 8px}.diag-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.hero{grid-template-columns:90px minmax(0,1fr)}.playlist{grid-template-columns:1fr}.top-actions .pill:nth-child(2){display:none}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="brand-mark">♫</div><div>n3xn Music<small>PERSONAL PLAYER · POWERED BY SPOTIFY</small></div></div>
+  <div class="top-actions"><div class="pill"><i class="dot" id="api-dot"></i><span id="api-status">Connecting player API…</span></div><div class="pill">LIBRARY <b id="track-count">1</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="section-label">Your library</div>
+    <nav class="library"><button class="active" type="button">♫　Albums & playlists</button><button type="button" id="refresh-library">↻　Refresh library</button></nav>
+    <div class="section-label">Your collection</div>
+    <div class="playlist" id="playlist"><div class="empty">Loading your music…</div></div>
+    <div style="margin-top:auto;padding:8px;color:var(--muted);font-size:10px">More albums can be added by editing <code>playlist.json</code>. The library updates without changing the player.</div>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <div class="art" id="art"><span>♫</span></div>
+      <div><div class="eyebrow">Now selected · Album</div><h1 id="title">Lipstick on the Mirror</h1><p id="description">Your music, collected in one place.</p><div class="byline">From your library · <strong id="artist">Pop Evil</strong></div></div>
+    </section>
+    <section class="player-shell">
+      <div class="player-head"><strong>SPOTIFY PLAYER</strong><span id="embed-status">Waiting for embed…</span></div>
+      <div id="embed-host"><iframe id="embed-frame" title="Spotify music player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="eager"></iframe></div>
+      <div class="controls" aria-label="Playback controls">
+        <button class="control" id="previous" title="Previous item" aria-label="Previous item">⏮</button>
+        <button class="control primary" id="play-pause" title="Play or pause" aria-label="Play or pause" disabled>▶</button>
+        <button class="control" id="next" title="Next item" aria-label="Next item">⏭</button>
+      </div>
+      <p class="embed-note" id="control-note">Use Spotify's built-in controls while the player API connects.</p>
+    </section>
+    <div class="tools"><a id="open-spotify" href="https://open.spotify.com/album/6H97jkl2rYGeqmXpFEEfWF" target="_blank" rel="noopener">Open in Spotify ↗</a><button type="button" id="copy-link">Copy embed link</button><button type="button" id="diagnose">Run frame check</button></div>
+    <details class="diagnostics" open><summary>Player diagnostics · iframe access and integration</summary><div class="diag-grid">
+      <div class="diag"><b id="frame-access">Not checked</b>Frame DOM access</div>
+      <div class="diag"><b id="frame-origin">Unknown</b>Frame origin</div>
+      <div class="diag"><b id="proxy-status">Not detected</b>n3xn / Dexx bridge</div>
+      <div class="diag"><b id="controller-status">Waiting</b>Spotify Embed API</div>
+    </div></details>
+  </main>
+</div>
+<footer class="footer"><span>n3xn Music Player · Independent project</span><span>Spotify is a third-party service. Playback and availability are controlled by Spotify.</span></footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const FALLBACK = [{id:"pop-evil-lipstick",title:"Lipstick on the Mirror",artist:"Pop Evil",type:"album",uri:"spotify:album:6H97jkl2rYGeqmXpFEEfWF",url:"https://open.spotify.com/embed/album/6H97jkl2rYGeqmXpFEEfWF",description:"The debut studio album by Pop Evil.",emoji:"♫"}];
+  let items = FALLBACK.slice(), selected = 0, controller = null, spotifyApi = null, apiReady = false, frameTimer = null;
+  const active = () => items[selected];
+  function setStatus(text, ok=false){$("api-status").textContent=text;$("api-dot").classList.toggle("ok",!!ok);}
+  function spotifyEmbedUrl(item){ if(item.url) return item.url; const type=item.type||"album"; const id=item.id||String(item.uri||"").split(":").pop(); return "https://open.spotify.com/embed/"+encodeURIComponent(type)+"/"+encodeURIComponent(id); }
+  function render(){
+    $("track-count").textContent=String(items.length);
+    $("playlist").replaceChildren();
+    items.forEach((item,index)=>{
+      const button=document.createElement("button");button.type="button";button.className="track"+(index===selected?" active":"");
+      const cover=document.createElement("span");cover.className="cover";cover.textContent=item.emoji||"♫";
+      const meta=document.createElement("span");meta.className="track-meta";
+      const title=document.createElement("b");title.textContent=item.title||"Untitled";
+      const artist=document.createElement("span");artist.textContent=item.artist||item.type||"Spotify embed";
+      meta.append(title,artist);button.append(cover,meta);button.addEventListener("click",()=>select(index));$("playlist").append(button);
+    });
+    const item=active();$("title").textContent=item.title||"Untitled";$("artist").textContent=item.artist||"Unknown artist";$("description").textContent=item.description||"Selected from your music library.";
+    $("open-spotify").href=item.url?.replace("/embed/","/")||("https://open.spotify.com/"+(item.type||"album")+"/"+String(item.uri||"").split(":").pop());
+    $("copy-link").dataset.url=spotifyEmbedUrl(item);
+  }
+  function setFrame(item){
+    controller=null;
+    $("play-pause").disabled=true;
+    $("play-pause").textContent="▶";
+    $("embed-status").textContent="Loading embed…";
+    $("control-note").textContent="Spotify's built-in controls are available inside the player.";
+    const frame=$("embed-frame");frame.src=spotifyEmbedUrl(item);
+    frame.addEventListener("load",()=>{ $("embed-status").textContent="Spotify embed loaded";checkFrame(); },{once:true});
+    clearTimeout(frameTimer);frameTimer=setTimeout(checkFrame,1800);
+    if(spotifyApi?.createController) createSpotifyController(item);
+  }
+  function select(index){if(!items.length)return;selected=(index+items.length)%items.length;render();setFrame(active());}
+  function createSpotifyController(item){
+    try{
+      const frame=$("embed-frame");
+      spotifyApi.createController(frame,{uri:item.uri,width:"100%",height:352},instance=>{
+        controller=instance;apiReady=true;$("controller-status").textContent="Connected";$("play-pause").disabled=false;$("control-note").textContent="Playback controls connected through Spotify's official Embed API.";
+        setStatus("Spotify controls ready",true);
+        try{controller.addListener("playback_update",event=>{const data=event?.data||{};$("play-pause").textContent=data.isPaused?"▶":"Ⅱ";});}catch(_){}
+      });
+    }catch(error){$("controller-status").textContent="Unavailable";$("embed-status").textContent="Embed loaded · built-in controls";console.warn("[n3xn music] Embed API controller failed",error);}
+  }
+  function checkFrame(){
+    const frame=$("embed-frame");
+    try{
+      const doc=frame.contentDocument;
+      if(!doc)throw new Error("No document");
+      const same=doc.location.origin===location.origin;
+      $("frame-access").textContent="Accessible · "+(same?"same-origin":"cross-origin");
+      $("frame-origin").textContent=doc.location.origin;
+      // A successful document read does not imply that Spotify's internal player controls are exposed.
+      $("control-note").textContent=apiReady?"Spotify Embed API controls connected.": "Frame DOM is readable; waiting for a supported playback controller.";
+    }catch(error){
+      $("frame-access").textContent="Blocked by browser origin policy";
+      try{$("frame-origin").textContent=new URL(frame.src).origin;}catch(_){$("frame-origin").textContent="Unknown";}
+    }
+    const bridge=window.n3xn?.proxy||window["$n3xn-proxy"]||window.n3xnOfflineProxy;
+    $("proxy-status").textContent=bridge?"Dexx API detected":"No parent Dexx API";
+    $("controller-status").textContent=apiReady?"Connected":(spotifyApi?"Available · initializing":"Not available");
+  }
+  function loadApi(){
+    if(window.SpotifyIframeApi){spotifyApi=window.SpotifyIframeApi;apiReady=true;setStatus("Embed API available",true);createSpotifyController(active());return;}
+    window.onSpotifyIframeApiReady=api=>{spotifyApi=api;apiReady=true;setStatus("Embed API ready",true);createSpotifyController(active());};
+    const script=document.createElement("script");script.src="https://open.spotify.com/embed/iframe-api/v1";script.async=true;script.onerror=()=>{setStatus("Embed API unavailable");$("controller-status").textContent="Unavailable · use built-in controls";};document.head.append(script);
+  }
+  async function loadLibrary(){
+    try{
+      const response=await fetch("./playlist.json",{cache:"no-store"});
+      if(!response.ok)throw new Error("playlist.json returned "+response.status);
+      const data=await response.json();
+      if(!Array.isArray(data.items)||!data.items.length)throw new Error("No items in playlist.json");
+      items=data.items.filter(item=>item&&item.uri&&/^(album|track|playlist|episode|show)$/.test(item.type||"album"));
+      if(!items.length)throw new Error("No valid Spotify items found");
+      selected=0;render();setFrame(active());
+    }catch(error){console.warn("[n3xn music] Using built-in starter library:",error);items=FALLBACK.slice();selected=0;render();setFrame(active());}
+  }
+  $("previous").addEventListener("click",()=>select(selected-1));
+  $("next").addEventListener("click",()=>select(selected+1));
+  $("play-pause").addEventListener("click",()=>{if(!controller)return;try{controller.togglePlay();}catch(error){console.warn(error);}});
+  $("refresh-library").addEventListener("click",loadLibrary);
+  $("diagnose").addEventListener("click",checkFrame);
+  $("copy-link").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("copy-link").dataset.url);$("copy-link").textContent="Copied!";setTimeout(()=>$("copy-link").textContent="Copy embed link",1400);}catch(_){$("copy-link").textContent="Clipboard unavailable";}});
+  render();loadApi();loadLibrary();checkFrame();
+})();
+</script>
+</body>
+</html>
