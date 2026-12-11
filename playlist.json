@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "n3xn Music",
+  "items": [
+    {
+      "id": "pop-evil-lipstick",
+      "title": "Lipstick on the Mirror",
+      "artist": "Pop Evil",
+      "type": "album",
+      "uri": "spotify:album:6H97jkl2rYGeqmXpFEEfWF",
+      "url": "https://open.spotify.com/embed/album/6H97jkl2rYGeqmXpFEEfWF",
+      "description": "The debut studio album by Pop Evil.",
+      "emoji": "♫"
+    }
+  ]
+}
