@@ -95,22 +95,24 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1500px;margin:aut
   function setFrame(item){
     $("play-pause").disabled=!controller;
     $("play-pause").textContent="▶";
-    if(controller){
-      try{controller.loadEntity(item.uri);$("embed-status").textContent="Loading selected item…";$("play-pause").disabled=false;return;}
+    if(controller && item.type==="episode"){
+      try{controller.loadEntity(item.uri);$("embed-status").textContent="Loading selected episode…";$("play-pause").disabled=false;return;}
       catch(error){console.warn("[n3xn music] Could not switch embed entity",error);controller=null;}
     }
+    if(controller){try{controller.destroy();}catch(_){}controller=null;apiReady=false;}
+    $("play-pause").disabled=true;
     $("embed-status").textContent="Loading embed…";
     $("control-note").textContent="Spotify's built-in controls are available inside the player.";
     setFallbackFrame(item);
-    if(spotifyApi?.createController) createSpotifyController(item);
+    if(spotifyApi?.createController && item.type==="episode") createSpotifyController(item);
   }
   function select(index){if(!items.length)return;selected=(index+items.length)%items.length;render();setFrame(active());}
   function createSpotifyController(item){
     try{
       const host=$("embed-host");host.replaceChildren();controller=null;
       spotifyApi.createController(host,{uri:item.uri,width:"100%",height:352},instance=>{
-        controller=instance;apiReady=true;$("controller-status").textContent="Controller created";
-        $("play-pause").disabled=false;$("control-note").textContent="Spotify Embed API connected. Playback controls are available when supported by this embed type.";
+        controller=instance;apiReady=true;$("controller-status").textContent="Podcast controller connected";
+        $("play-pause").disabled=false;$("control-note").textContent="Custom playback controls are enabled for podcast episodes. Music albums, tracks, and playlists use Spotify's built-in controls.";
         setStatus("Embed controller ready",true);$("embed-status").textContent="Spotify embed ready";
         try{
           controller.addListener("ready",()=>{$("embed-status").textContent="Spotify embed ready";checkFrame();});
@@ -140,11 +142,11 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1500px;margin:aut
     let bridge=window.n3xn?.proxy||window["$n3xn-proxy"]||window.n3xnOfflineProxy;
     try{bridge=bridge||window.parent?.n3xn?.proxy||window.parent?.["$n3xn-proxy"]||window.parent?.n3xnOfflineProxy;}catch(_){}
     $("proxy-status").textContent=bridge?"Dexx API detected":"No parent Dexx API";
-    if(!apiReady)$("controller-status").textContent=spotifyApi?"API loaded · controller pending":"Not available";
+    if(!apiReady)$("controller-status").textContent=spotifyApi?(active()?.type==="episode"?"API loaded · controller pending":"Podcast episode controls only"):"Not available";
   }
   function loadApi(){
-    window.onSpotifyIframeApiReady=api=>{spotifyApi=api;setStatus("Spotify Embed API loaded",true);createSpotifyController(active());};
-    if(window.SpotifyIframeApi){spotifyApi=window.SpotifyIframeApi;setStatus("Spotify Embed API available",true);createSpotifyController(active());return;}
+    window.onSpotifyIframeApiReady=api=>{spotifyApi=api;setStatus("Spotify Embed API loaded",true);if(active()?.type==="episode")createSpotifyController(active());else $("controller-status").textContent="Podcast episode controls only";};
+    if(window.SpotifyIframeApi){spotifyApi=window.SpotifyIframeApi;setStatus("Spotify Embed API available",true);if(active()?.type==="episode")createSpotifyController(active());else $("controller-status").textContent="Podcast episode controls only";return;}
     const script=document.createElement("script");script.src="https://open.spotify.com/embed/iframe-api/v1";script.async=true;script.onerror=()=>{setStatus("Embed API unavailable");$("controller-status").textContent="Unavailable · use built-in controls";};document.head.append(script);
   }
   async function loadLibrary(){
